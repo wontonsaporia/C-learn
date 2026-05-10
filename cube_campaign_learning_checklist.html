@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CUBE CAMPAIGN Code Learning Checklist</title>
+  <style>
+    :root {
+      --bg: #0f1014;
+      --panel: #171922;
+      --panel-2: #202331;
+      --text: #f3f3f5;
+      --muted: #a7a9b5;
+      --accent: #f2d36b;
+      --blue: #6ea8ff;
+      --green: #81d095;
+      --red: #ff7f7f;
+      --border: #2e3242;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1b1e29 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    header {
+      padding: 48px 20px 28px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0;
+      letter-spacing: 0.08em;
+      font-size: clamp(28px, 6vw, 56px);
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 12px auto 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    main {
+      width: min(1080px, 100%);
+      margin: 0 auto;
+      padding: 24px 16px 80px;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      margin-bottom: 22px;
+      background: rgba(15, 16, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .progress-wrap {
+      flex: 1 1 260px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: #090a0d;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--accent));
+      transition: width 0.25s ease;
+    }
+
+    .toolbar-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--panel-2);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 13px;
+    }
+
+    button:hover { border-color: var(--accent); }
+
+    nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    nav a {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+
+    nav a:hover {
+      border-color: var(--accent);
+      background: rgba(242, 211, 107, 0.08);
+    }
+
+    section {
+      background: rgba(23, 25, 34, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      color: var(--accent);
+    }
+
+    h3 {
+      margin: 22px 0 8px;
+      color: var(--blue);
+      font-size: 17px;
+    }
+
+    ul {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+    }
+
+    li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    li:last-child { border-bottom: none; }
+
+    input[type="checkbox"] {
+      margin-top: 6px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    label {
+      cursor: pointer;
+      flex: 1;
+    }
+
+    code {
+      background: #0b0c10;
+      color: #d9e6ff;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 0.92em;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 14px;
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 12px 0 0;
+    }
+
+    .item-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .note-toggle {
+      margin-top: 4px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .note-toggle.has-note {
+      color: #111;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .item-note-wrap {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .item-note-wrap.open {
+      display: block;
+    }
+
+    .item-note {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      color: var(--text);
+      background: #0b0c10;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .item-note:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(242, 211, 107, 0.18);
+    }
+
+    .note-meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 11px;
+      color: #111;
+      background: var(--accent);
+      border-radius: 999px;
+      padding: 1px 8px;
+      vertical-align: middle;
+    }
+
+    .export-panel {
+      display: none;
+      margin: 0 0 24px;
+      padding: 18px;
+      background: rgba(23, 25, 34, 0.95);
+      border: 1px solid var(--accent);
+      border-radius: 18px;
+    }
+
+    .export-panel.open {
+      display: block;
+    }
+
+    .export-output {
+      width: 100%;
+      min-height: 320px;
+      resize: vertical;
+      color: var(--text);
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre;
+    }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    footer {
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+      padding: 28px 16px 48px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CUBE CAMPAIGN<br />Code Learning Checklist</h1>
+    <p>自分でコードを読み、編集し、v2を進めるための学習チェックリスト。チェック状態と各項目の学習メモは、ブラウザのLocalStorageに保存されます。</p>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Progress</span>
+          <span id="progressText">0 / 0</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div class="toolbar-buttons">
+        <button type="button" id="checkAllBtn">すべて完了</button>
+        <button type="button" id="exportBtn">Markdown出力</button>
+        <button type="button" id="clearBtn">リセット</button>
+      </div>
+    </div>
+
+    <section class="export-panel" id="exportPanel">
+      <h2>Markdown出力</h2>
+      <p class="note">下の内容をコピーして、<code>notes/learning-log.md</code> などに保存してください。GitHubに残すには、VS Codeでファイルを作成してコミットします。</p>
+      <textarea class="export-output" id="exportOutput" readonly></textarea>
+      <div class="export-actions">
+        <button type="button" id="copyExportBtn">コピー</button>
+        <button type="button" id="downloadExportBtn">.mdとしてダウンロード</button>
+        <button type="button" id="closeExportBtn">閉じる</button>
+      </div>
+    </section>
+
+    <nav>
+      <a href="#order">読む順番</a>
+      <a href="#csharp">C#基礎</a>
+      <a href="#unity">Unity基礎</a>
+      <a href="#concepts">固有概念</a>
+      <a href="#safe-edit">編集安全度</a>
+      <a href="#tasks">小課題</a>
+      <a href="#functions">関数別理解</a>
+      <a href="#questions">質問テンプレ</a>
+    </nav>
+
+    <section id="order">
+      <h2>0. まず読む順番</h2>
+      <ul>
+        <li><input type="checkbox" id="order-start"><label for="order-start"><code>Start()</code> を読む：起動時に何を準備しているか見る</label></li>
+        <li><input type="checkbox" id="order-update"><label for="order-update"><code>Update()</code> を読む：毎フレーム何を受け付けているか見る</label></li>
+        <li><input type="checkbox" id="order-trymove"><label for="order-trymove"><code>TryMovePiece()</code> を読む：駒移動の中心処理を理解する</label></li>
+        <li><input type="checkbox" id="order-tap"><label for="order-tap"><code>HandleTap()</code> を読む：タップ移動の処理を理解する</label></li>
+        <li><input type="checkbox" id="order-swipe"><label for="order-swipe"><code>HandleSwipe()</code> を読む：スワイプ回転の処理を理解する</label></li>
+        <li><input type="checkbox" id="order-animate"><label for="order-animate"><code>AnimateRotation()</code> を読む：回転アニメーションを理解する</label></li>
+        <li><input type="checkbox" id="order-commit"><label for="order-commit"><code>CommitRotation()</code> を読む：回転後の論理座標更新を理解する</label></li>
+        <li><input type="checkbox" id="order-capture"><label for="order-capture"><code>CapturePiece()</code> を読む：捕獲とスライド権獲得を理解する</label></li>
+        <li><input type="checkbox" id="order-win"><label for="order-win"><code>CheckWinCondition()</code> を読む：勝敗判定を理解する</label></li>
+        <li><input type="checkbox" id="order-gui"><label for="order-gui"><code>OnGUI()</code> を読む：HUDとポーズ画面を理解する</label></li>
+      </ul>
+    </section>
+
+    <section id="csharp">
+      <h2>1. C#基礎で覚えるもの</h2>
+      <h3>変数・型</h3>
+      <ul>
+        <li><input type="checkbox" id="cs-int"><label for="cs-int"><code>int</code></label></li>
+        <li><input type="checkbox" id="cs-float"><label for="cs-float"><code>float</code></label></li>
+        <li><input type="checkbox" id="cs-bool"><label for="cs-bool"><code>bool</code></label></li>
+        <li><input type="checkbox" id="cs-string"><label for="cs-string"><code>string</code></label></li>
+        <li><input type="checkbox" id="cs-vector2"><label for="cs-vector2"><code>Vector2</code></label></li>
+        <li><input type="checkbox" id="cs-vector3"><label for="cs-vector3"><code>Vector3</code></label></li>
+        <li><input type="checkbox" id="cs-vector3int"><label for="cs-vector3int"><code>Vector3Int</code></label></li>
+        <li><input type="checkbox" id="cs-gameobject"><label for="cs-gameobject"><code>GameObject</code></label></li>
+        <li><input type="checkbox" id="cs-transform"><label for="cs-transform"><code>Transform</code></label></li>
+      </ul>
+
+      <h3>条件分岐・繰り返し・関数</h3>
+      <ul>
+        <li><input type="checkbox" id="cs-if"><label for="cs-if"><code>if / else / else if</code></label></li>
+        <li><input type="checkbox" id="cs-switch"><label for="cs-switch"><code>switch</code></label></li>
+        <li><input type="checkbox" id="cs-for"><label for="cs-for"><code>for / foreach / while</code></label></li>
+        <li><input type="checkbox" id="cs-list"><label for="cs-list"><code>List&lt;T&gt;</code> と配列</label></li>
+        <li><input type="checkbox" id="cs-void"><label for="cs-void"><code>void</code>、引数、戻り値、<code>return</code></label></li>
+      </ul>
+    </section>
+
+    <section id="unity">
+      <h2>2. Unity基礎で覚えるもの</h2>
+      <h3>GameObject / Transform</h3>
+      <ul>
+        <li><input type="checkbox" id="u-create"><label for="u-create"><code>GameObject.CreatePrimitive()</code></label></li>
+        <li><input type="checkbox" id="u-position"><label for="u-position"><code>transform.position</code> / <code>localPosition</code></label></li>
+        <li><input type="checkbox" id="u-rotation"><label for="u-rotation"><code>transform.rotation</code> / <code>localRotation</code></label></li>
+        <li><input type="checkbox" id="u-parent"><label for="u-parent"><code>transform.SetParent()</code></label></li>
+        <li><input type="checkbox" id="u-rotatearound"><label for="u-rotatearound"><code>transform.RotateAround()</code></label></li>
+      </ul>
+
+      <h3>入力・Raycast・Coroutine・シーン</h3>
+      <ul>
+        <li><input type="checkbox" id="u-input"><label for="u-input"><code>Input.GetKeyDown()</code> / MouseButton / mousePosition</label></li>
+        <li><input type="checkbox" id="u-ray"><label for="u-ray"><code>ScreenPointToRay()</code> / <code>Physics.Raycast()</code> / <code>RaycastHit</code></label></li>
+        <li><input type="checkbox" id="u-coroutine"><label for="u-coroutine"><code>IEnumerator</code> / <code>StartCoroutine()</code> / <code>yield return null</code> / <code>Time.deltaTime</code></label></li>
+        <li><input type="checkbox" id="u-scene"><label for="u-scene"><code>SceneManager.LoadScene()</code> と static変数でのデータ受け渡し</label></li>
+      </ul>
+    </section>
+
+    <section id="concepts">
+      <h2>3. CUBE CAMPAIGN固有の概念</h2>
+      <h3>cubeCoord</h3>
+      <ul>
+        <li><input type="checkbox" id="cc-1"><label for="cc-1"><code>cubeCoord</code> は26個の小キューブのどれかを表す</label></li>
+        <li><input type="checkbox" id="cc-2"><label for="cc-2">値は <code>-1, 0, 1</code></label></li>
+        <li><input type="checkbox" id="cc-3"><label for="cc-3"><code>(0,0,0)</code> は中心なので使わない</label></li>
+      </ul>
+
+      <h3>surfaceNormal</h3>
+      <ul>
+        <li><input type="checkbox" id="sn-1"><label for="sn-1"><code>surfaceNormal</code> は駒が乗っている外向き面を表す</label></li>
+        <li><input type="checkbox" id="sn-2"><label for="sn-2"><code>(0,0,1)</code> はFront面</label></li>
+        <li><input type="checkbox" id="sn-3"><label for="sn-3"><code>(1,0,0)</code> はRight面</label></li>
+        <li><input type="checkbox" id="sn-4"><label for="sn-4"><code>(0,1,0)</code> はUp面</label></li>
+        <li><input type="checkbox" id="sn-5"><label for="sn-5">駒の「向き」ではなく、盤面マスの外向き法線として理解する</label></li>
+      </ul>
+
+      <h3>盤面マス</h3>
+      <ul>
+        <li><input type="checkbox" id="cell-1"><label for="cell-1">盤面マスは <code>cubeCoord + surfaceNormal</code></label></li>
+        <li><input type="checkbox" id="cell-2"><label for="cell-2">小キューブは26個、盤面マスは54個</label></li>
+        <li><input type="checkbox" id="cell-3"><label for="cell-3">角キューブは3つのマスを持つ</label></li>
+        <li><input type="checkbox" id="cell-4"><label for="cell-4">辺キューブは2つのマスを持つ</label></li>
+        <li><input type="checkbox" id="cell-5"><label for="cell-5">面中央キューブは1つのマスを持つ</label></li>
+      </ul>
+
+      <h3>面上判定</h3>
+      <ul>
+        <li><input type="checkbox" id="dot-1"><label for="dot-1"><code>Dot(coord, surfaceNormal) == 1</code></label></li>
+        <li><input type="checkbox" id="dot-2"><label for="dot-2"><code>dot == 1</code> なら正しい外面</label></li>
+        <li><input type="checkbox" id="dot-3"><label for="dot-3"><code>dot == 0</code> なら不正または面外</label></li>
+        <li><input type="checkbox" id="dot-4"><label for="dot-4"><code>dot == -1</code> なら反対面</label></li>
+      </ul>
+    </section>
+
+    <section id="safe-edit">
+      <h2>4. 最初に自分で編集してよい場所</h2>
+      <h3>安全度：高 <span class="tag">まずここ</span></h3>
+      <ul>
+        <li><input type="checkbox" id="safe-camera"><label for="safe-camera"><code>cameraDistance</code></label></li>
+        <li><input type="checkbox" id="safe-rotation"><label for="safe-rotation"><code>rotationDuration</code></label></li>
+        <li><input type="checkbox" id="safe-captures"><label for="safe-captures"><code>capturesPerSlide</code></label></li>
+        <li><input type="checkbox" id="safe-threshold"><label for="safe-threshold"><code>tapThreshold</code> / <code>swipeThreshold</code></label></li>
+        <li><input type="checkbox" id="safe-ui"><label for="safe-ui">UI表示テキスト</label></li>
+        <li><input type="checkbox" id="safe-color"><label for="safe-color"><code>GetFaceColor()</code> / <code>GetFaceColorByLabel()</code> の色</label></li>
+      </ul>
+
+      <h3>安全度：中</h3>
+      <ul>
+        <li><input type="checkbox" id="mid-stage"><label for="mid-stage"><code>SpawnStage1()</code> / <code>SpawnStage2()</code> / <code>SpawnStage3()</code></label></li>
+        <li><input type="checkbox" id="mid-hq"><label for="mid-hq">敵・HQの配置</label></li>
+        <li><input type="checkbox" id="mid-result"><label for="mid-result">ResultSceneに表示する情報</label></li>
+      </ul>
+
+      <h3>安全度：低 <span class="tag">読むだけから</span></h3>
+      <ul>
+        <li><input type="checkbox" id="danger-rotatecoord"><label for="danger-rotatecoord"><code>RotateCoord()</code></label></li>
+        <li><input type="checkbox" id="danger-swipe"><label for="danger-swipe"><code>HandleSwipe()</code></label></li>
+        <li><input type="checkbox" id="danger-commit"><label for="danger-commit"><code>CommitRotation()</code></label></li>
+        <li><input type="checkbox" id="danger-place"><label for="danger-place"><code>PlacePieceOnCube()</code></label></li>
+        <li><input type="checkbox" id="danger-camera"><label for="danger-camera"><code>SnapCameraToSelectedPiece()</code></label></li>
+      </ul>
+    </section>
+
+    <section id="tasks">
+      <h2>5. 小課題リスト</h2>
+      <h3>初級</h3>
+      <ul>
+        <li><input type="checkbox" id="task-rot"><label for="task-rot">回転速度を <code>0.2f</code> から <code>0.35f</code> に変える</label></li>
+        <li><input type="checkbox" id="task-cam"><label for="task-cam">カメラ距離を <code>6f</code> から <code>5.5f</code> に変える</label></li>
+        <li><input type="checkbox" id="task-slide"><label for="task-slide">スライド権獲得を「敵1体捕獲」に変える</label></li>
+        <li><input type="checkbox" id="task-stage1"><label for="task-stage1">Stage 1の敵の位置を変える</label></li>
+        <li><input type="checkbox" id="task-hud"><label for="task-hud">HUDの <code>Slide</code> を <code>Slide Credit</code> に変える</label></li>
+      </ul>
+
+      <h3>中級</h3>
+      <ul>
+        <li><input type="checkbox" id="task-stage4"><label for="task-stage4">Stage 4を追加する</label></li>
+        <li><input type="checkbox" id="task-stage-capture"><label for="task-stage-capture">ステージごとに <code>capturesPerSlide</code> を変える</label></li>
+        <li><input type="checkbox" id="task-action"><label for="task-action">移動回数・回転回数・合計アクション数をカウントする</label></li>
+        <li><input type="checkbox" id="task-pause-help"><label for="task-pause-help">ポーズ画面に操作方法を追加する</label></li>
+      </ul>
+
+      <h3>上級</h3>
+      <ul>
+        <li><input type="checkbox" id="task-highlight"><label for="task-highlight">移動可能マスをハイライトする</label></li>
+        <li><input type="checkbox" id="task-stalemate"><label for="task-stalemate">詰み検出を作る</label></li>
+        <li><input type="checkbox" id="task-rating"><label for="task-rating">ステージ評価を作る</label></li>
+        <li><input type="checkbox" id="task-refactor"><label for="task-refactor">コードを複数ファイルに分割する</label></li>
+        <li><input type="checkbox" id="task-scriptable"><label for="task-scriptable">ステージデータをScriptableObject化する</label></li>
+      </ul>
+    </section>
+
+    <section id="functions">
+      <h2>6. 関数別チェックリスト</h2>
+      <h3><code>TryMovePiece()</code></h3>
+      <ul>
+        <li><input type="checkbox" id="f-try-1"><label for="f-try-1">何のための関数か説明できる</label></li>
+        <li><input type="checkbox" id="f-try-2"><label for="f-try-2"><code>GetMoveAxesFromNormal()</code> の役割が分かる</label></li>
+        <li><input type="checkbox" id="f-try-3"><label for="f-try-3"><code>targetCoord</code> の作り方が分かる</label></li>
+        <li><input type="checkbox" id="f-try-4"><label for="f-try-4"><code>IsOnSameSurface()</code> の意味が分かる</label></li>
+        <li><input type="checkbox" id="f-try-5"><label for="f-try-5"><code>FindPieceAt()</code> の意味が分かる</label></li>
+      </ul>
+
+      <h3><code>HandleTap()</code></h3>
+      <ul>
+        <li><input type="checkbox" id="f-tap-1"><label for="f-tap-1">画面座標からRayを飛ばしていることが分かる</label></li>
+        <li><input type="checkbox" id="f-tap-2"><label for="f-tap-2">ヒットしたオブジェクトから親キューブを探していることが分かる</label></li>
+        <li><input type="checkbox" id="f-tap-3"><label for="f-tap-3">タップ先が隣接マスか判定していることが分かる</label></li>
+      </ul>
+
+      <h3><code>HandleSwipe()</code></h3>
+      <ul>
+        <li><input type="checkbox" id="f-swipe-1"><label for="f-swipe-1">スワイプ開始点をRaycastしていることが分かる</label></li>
+        <li><input type="checkbox" id="f-swipe-2"><label for="f-swipe-2">カメラ基準でスワイプ方向を作っていることが分かる</label></li>
+        <li><input type="checkbox" id="f-swipe-3"><label for="f-swipe-3"><code>Cross()</code> で回転軸を求めていることが分かる</label></li>
+        <li><input type="checkbox" id="f-swipe-4"><label for="f-swipe-4"><code>clockwise</code> の決定方法が分かる</label></li>
+      </ul>
+
+      <h3><code>AnimateRotation()</code> / <code>CommitRotation()</code></h3>
+      <ul>
+        <li><input type="checkbox" id="f-anim-1"><label for="f-anim-1"><code>isRotating = true</code> の意味が分かる</label></li>
+        <li><input type="checkbox" id="f-anim-2"><label for="f-anim-2"><code>Time.deltaTime</code> の意味が分かる</label></li>
+        <li><input type="checkbox" id="f-anim-3"><label for="f-anim-3">少しずつ <code>RotateAround()</code> していることが分かる</label></li>
+        <li><input type="checkbox" id="f-commit-1"><label for="f-commit-1">小キューブの <code>cubeCoords</code> を更新していることが分かる</label></li>
+        <li><input type="checkbox" id="f-commit-2"><label for="f-commit-2">駒の <code>cubeCoord</code> と <code>surfaceNormal</code> を更新していることが分かる</label></li>
+      </ul>
+    </section>
+
+    <section id="questions">
+      <h2>7. 勉強時の質問テンプレート</h2>
+      <h3>関数を読みたいとき</h3>
+      <p><code>今日は TryMovePiece() を読みたいです。処理の塊ごとに解説してください。最後に小課題もください。</code></p>
+      <h3>エラーが出たとき</h3>
+      <p><code>このエラーを見てください。エラー文：〇〇。変更した箇所：〇〇。関係しそうな関数：〇〇。</code></p>
+      <h3>小改造したいとき</h3>
+      <p><code>Stage 2の配置だけ変えたいです。SpawnStage2() だけを対象に、3案ください。</code></p>
+      <p class="note">全文レビューではなく、関数単位・目的単位で質問すると、トークン代を節約しながら理解が深まります。</p>
+    </section>
+  </main>
+
+  <footer>
+    CUBE CAMPAIGN v2 Learning Checklist — managed on GitHub Pages
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "cube-campaign-learning-checklist-v1";
+    const NOTES_KEY = "cube-campaign-learning-notes-v1";
+    const checkboxes = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+
+    function setupItemNotes() {
+      const savedNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+
+      checkboxes.forEach(cb => {
+        const label = document.querySelector(`label[for="${cb.id}"]`);
+        if (!label) return;
+
+        const li = cb.closest("li");
+        if (!li) return;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "item-main";
+
+        label.parentNode.insertBefore(wrapper, label);
+        wrapper.appendChild(label);
+
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "note-toggle";
+        toggle.textContent = savedNotes[cb.id] ? "記事あり" : "記事を書く";
+        if (savedNotes[cb.id]) toggle.classList.add("has-note");
+
+        const noteWrap = document.createElement("div");
+        noteWrap.className = "item-note-wrap";
+
+        const textarea = document.createElement("textarea");
+        textarea.className = "item-note";
+        textarea.placeholder = "ここに学習メモ、理解したこと、参考リンク、あとで調べることを書く。";
+        textarea.value = savedNotes[cb.id] || "";
+
+        const meta = document.createElement("div");
+        meta.className = "note-meta";
+        meta.textContent = "自動保存：このブラウザ内に保存されます。GitHubに残したい場合は、内容を本文にも反映してください。";
+
+        noteWrap.appendChild(textarea);
+        noteWrap.appendChild(meta);
+        wrapper.appendChild(toggle);
+        wrapper.appendChild(noteWrap);
+
+        toggle.addEventListener("click", () => {
+          noteWrap.classList.toggle("open");
+          if (noteWrap.classList.contains("open")) textarea.focus();
+        });
+
+        textarea.addEventListener("input", () => {
+          const notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+          notes[cb.id] = textarea.value;
+          if (!textarea.value.trim()) delete notes[cb.id];
+          localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+
+          const hasNote = Boolean(textarea.value.trim());
+          toggle.textContent = hasNote ? "記事あり" : "記事を書く";
+          toggle.classList.toggle("has-note", hasNote);
+        });
+      });
+    }
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+
+    function loadState() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      checkboxes.forEach(cb => {
+        cb.checked = Boolean(saved[cb.id]);
+      });
+      updateProgress();
+    }
+
+    function saveState() {
+      const state = {};
+      checkboxes.forEach(cb => {
+        state[cb.id] = cb.checked;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = checkboxes.length;
+      const done = checkboxes.filter(cb => cb.checked).length;
+      const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+      progressText.textContent = `${done} / ${total} (${percent}%)`;
+      progressFill.style.width = `${percent}%`;
+    }
+
+    function plainTextFromLabel(label) {
+      return label.textContent.replace(/[ 	
+]+/g, " ").trim();
+    }
+
+    function currentSectionTitle(el) {
+      const section = el.closest("section");
+      if (!section) return "未分類";
+      const h2 = section.querySelector("h2");
+      return h2 ? h2.textContent.trim() : "未分類";
+    }
+
+    function buildMarkdownExport() {
+      const savedNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+      const now = new Date();
+      const date = now.toLocaleString("ja-JP");
+      const total = checkboxes.length;
+      const done = checkboxes.filter(cb => cb.checked).length;
+      const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      let md = `# CUBE CAMPAIGN 学習ログ
+
+`;
+      md += `- 出力日時: ${date}
+`;
+      md += `- 進捗: ${done} / ${total} (${percent}%)
+
+`;
+
+      let lastSection = "";
+      checkboxes.forEach(cb => {
+        const label = document.querySelector(`label[for="${cb.id}"]`);
+        if (!label) return;
+        const sectionTitle = currentSectionTitle(cb);
+        const note = savedNotes[cb.id] || "";
+        const checked = cb.checked ? "x" : " ";
+
+        if (sectionTitle !== lastSection) {
+          md += `
+## ${sectionTitle}
+
+`;
+          lastSection = sectionTitle;
+        }
+
+        md += `- [${checked}] ${plainTextFromLabel(label)}
+`;
+        if (note.trim()) {
+          md += `
+  メモ:
+`;
+          note.trim().split("
+").forEach(line => {
+            md += `  > ${line}
+`;
+          });
+          md += `
+`;
+        }
+      });
+      return md.trim() + "
+";
+    }
+
+    function openExportPanel() {
+      const panel = document.getElementById("exportPanel");
+      const output = document.getElementById("exportOutput");
+      output.value = buildMarkdownExport();
+      panel.classList.add("open");
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      output.focus();
+      output.select();
+    }
+
+    function downloadMarkdown() {
+      const text = document.getElementById("exportOutput").value || buildMarkdownExport();
+      const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cube-campaign-learning-log.md";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener("change", saveState));
+
+    document.getElementById("checkAllBtn").addEventListener("click", () => {
+      checkboxes.forEach(cb => cb.checked = true);
+      saveState();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (!confirm("チェック状態をすべてリセットしますか？
+学習メモは残ります。")) return;
+      checkboxes.forEach(cb => cb.checked = false);
+      saveState();
+    });
+
+    setupItemNotes();
+    loadState();
+  </script>
+</body>
+</html>
