@@ -567,197 +567,208 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = "cube-campaign-learning-checklist-v1";
-    const NOTES_KEY = "cube-campaign-learning-notes-v1";
-    const checkboxes = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+  const STORAGE_KEY = "cube-campaign-learning-checklist-v1";
+  const NOTES_KEY = "cube-campaign-learning-notes-v1";
+  const NL = String.fromCharCode(10);
 
-    function setupItemNotes() {
-      const savedNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+  const checkboxes = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+  const progressText = document.getElementById("progressText");
+  const progressFill = document.getElementById("progressFill");
 
-      checkboxes.forEach(cb => {
-        const label = document.querySelector(`label[for="${cb.id}"]`);
-        if (!label) return;
+  function setupItemNotes() {
+    const savedNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
 
-        const li = cb.closest("li");
-        if (!li) return;
+    checkboxes.forEach(cb => {
+      const label = document.querySelector(`label[for="${cb.id}"]`);
+      if (!label) return;
 
-        const wrapper = document.createElement("div");
-        wrapper.className = "item-main";
+      const li = cb.closest("li");
+      if (!li) return;
 
-        label.parentNode.insertBefore(wrapper, label);
-        wrapper.appendChild(label);
+      const wrapper = document.createElement("div");
+      wrapper.className = "item-main";
 
-        const toggle = document.createElement("button");
-        toggle.type = "button";
-        toggle.className = "note-toggle";
-        toggle.textContent = savedNotes[cb.id] ? "記事あり" : "記事を書く";
-        if (savedNotes[cb.id]) toggle.classList.add("has-note");
+      label.parentNode.insertBefore(wrapper, label);
+      wrapper.appendChild(label);
 
-        const noteWrap = document.createElement("div");
-        noteWrap.className = "item-note-wrap";
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "note-toggle";
+      toggle.textContent = savedNotes[cb.id] ? "記事あり" : "記事を書く";
+      if (savedNotes[cb.id]) toggle.classList.add("has-note");
 
-        const textarea = document.createElement("textarea");
-        textarea.className = "item-note";
-        textarea.placeholder = "ここに学習メモ、理解したこと、参考リンク、あとで調べることを書く。";
-        textarea.value = savedNotes[cb.id] || "";
+      const noteWrap = document.createElement("div");
+      noteWrap.className = "item-note-wrap";
 
-        const meta = document.createElement("div");
-        meta.className = "note-meta";
-        meta.textContent = "自動保存：このブラウザ内に保存されます。GitHubに残したい場合は、内容を本文にも反映してください。";
+      const textarea = document.createElement("textarea");
+      textarea.className = "item-note";
+      textarea.placeholder = "ここに学習メモ、理解したこと、参考リンク、あとで調べることを書く。";
+      textarea.value = savedNotes[cb.id] || "";
 
-        noteWrap.appendChild(textarea);
-        noteWrap.appendChild(meta);
-        wrapper.appendChild(toggle);
-        wrapper.appendChild(noteWrap);
+      const meta = document.createElement("div");
+      meta.className = "note-meta";
+      meta.textContent = "自動保存：このブラウザ内に保存されます。GitHubに残したい場合は、Markdown出力してコミットしてください。";
 
-        toggle.addEventListener("click", () => {
-          noteWrap.classList.toggle("open");
-          if (noteWrap.classList.contains("open")) textarea.focus();
+      noteWrap.appendChild(textarea);
+      noteWrap.appendChild(meta);
+      wrapper.appendChild(toggle);
+      wrapper.appendChild(noteWrap);
+
+      toggle.addEventListener("click", () => {
+        noteWrap.classList.toggle("open");
+        if (noteWrap.classList.contains("open")) textarea.focus();
+      });
+
+      textarea.addEventListener("input", () => {
+        const notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+        notes[cb.id] = textarea.value;
+        if (!textarea.value.trim()) delete notes[cb.id];
+        localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+
+        const hasNote = Boolean(textarea.value.trim());
+        toggle.textContent = hasNote ? "記事あり" : "記事を書く";
+        toggle.classList.toggle("has-note", hasNote);
+      });
+    });
+  }
+
+  function loadState() {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    checkboxes.forEach(cb => {
+      cb.checked = Boolean(saved[cb.id]);
+    });
+    updateProgress();
+  }
+
+  function saveState() {
+    const state = {};
+    checkboxes.forEach(cb => {
+      state[cb.id] = cb.checked;
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const total = checkboxes.length;
+    const done = checkboxes.filter(cb => cb.checked).length;
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+    progressText.textContent = `${done} / ${total} (${percent}%)`;
+    progressFill.style.width = `${percent}%`;
+  }
+
+  function plainTextFromLabel(label) {
+    return label.textContent.split(NL).join(" ").split("	").join(" ").replaceAll("  ", " ").trim();
+  }
+
+  function currentSectionTitle(el) {
+    const section = el.closest("section");
+    if (!section) return "未分類";
+    const h2 = section.querySelector("h2");
+    return h2 ? h2.textContent.trim() : "未分類";
+  }
+
+  function buildMarkdownExport() {
+    const savedNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+    const now = new Date();
+    const date = now.toLocaleString("ja-JP");
+    const total = checkboxes.length;
+    const done = checkboxes.filter(cb => cb.checked).length;
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+    let md = "# CUBE CAMPAIGN 学習ログ" + NL + NL;
+    md += "- 出力日時: " + date + NL;
+    md += "- 進捗: " + done + " / " + total + " (" + percent + "%)" + NL + NL;
+
+    let lastSection = "";
+
+    checkboxes.forEach(cb => {
+      const label = document.querySelector(`label[for="${cb.id}"]`);
+      if (!label) return;
+
+      const sectionTitle = currentSectionTitle(cb);
+      const note = savedNotes[cb.id] || "";
+      const checked = cb.checked ? "x" : " ";
+
+      if (sectionTitle !== lastSection) {
+        md += NL + "## " + sectionTitle + NL + NL;
+        lastSection = sectionTitle;
+      }
+
+      md += "- [" + checked + "] " + plainTextFromLabel(label) + NL;
+
+      if (note.trim()) {
+        md += NL + "  メモ:" + NL;
+        note.trim().split(NL).forEach(line => {
+          md += "  > " + line + NL;
         });
-
-        textarea.addEventListener("input", () => {
-          const notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
-          notes[cb.id] = textarea.value;
-          if (!textarea.value.trim()) delete notes[cb.id];
-          localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
-
-          const hasNote = Boolean(textarea.value.trim());
-          toggle.textContent = hasNote ? "記事あり" : "記事を書く";
-          toggle.classList.toggle("has-note", hasNote);
-        });
-      });
-    }
-    const progressText = document.getElementById("progressText");
-    const progressFill = document.getElementById("progressFill");
-
-    function loadState() {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      checkboxes.forEach(cb => {
-        cb.checked = Boolean(saved[cb.id]);
-      });
-      updateProgress();
-    }
-
-    function saveState() {
-      const state = {};
-      checkboxes.forEach(cb => {
-        state[cb.id] = cb.checked;
-      });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateProgress();
-    }
-
-    function updateProgress() {
-      const total = checkboxes.length;
-      const done = checkboxes.filter(cb => cb.checked).length;
-      const percent = total === 0 ? 0 : Math.round((done / total) * 100);
-      progressText.textContent = `${done} / ${total} (${percent}%)`;
-      progressFill.style.width = `${percent}%`;
-    }
-
-    function plainTextFromLabel(label) {
-      return label.textContent.replace(/[ 	
-]+/g, " ").trim();
-    }
-
-    function currentSectionTitle(el) {
-      const section = el.closest("section");
-      if (!section) return "未分類";
-      const h2 = section.querySelector("h2");
-      return h2 ? h2.textContent.trim() : "未分類";
-    }
-
-    function buildMarkdownExport() {
-      const savedNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
-      const now = new Date();
-      const date = now.toLocaleString("ja-JP");
-      const total = checkboxes.length;
-      const done = checkboxes.filter(cb => cb.checked).length;
-      const percent = total === 0 ? 0 : Math.round((done / total) * 100);
-
-      let md = `# CUBE CAMPAIGN 学習ログ
-
-`;
-      md += `- 出力日時: ${date}
-`;
-      md += `- 進捗: ${done} / ${total} (${percent}%)
-
-`;
-
-      let lastSection = "";
-      checkboxes.forEach(cb => {
-        const label = document.querySelector(`label[for="${cb.id}"]`);
-        if (!label) return;
-        const sectionTitle = currentSectionTitle(cb);
-        const note = savedNotes[cb.id] || "";
-        const checked = cb.checked ? "x" : " ";
-
-        if (sectionTitle !== lastSection) {
-          md += `
-## ${sectionTitle}
-
-`;
-          lastSection = sectionTitle;
-        }
-
-        md += `- [${checked}] ${plainTextFromLabel(label)}
-`;
-        if (note.trim()) {
-          md += `
-  メモ:
-`;
-          note.trim().split("
-").forEach(line => {
-            md += `  > ${line}
-`;
-          });
-          md += `
-`;
-        }
-      });
-      return md.trim() + "
-";
-    }
-
-    function openExportPanel() {
-      const panel = document.getElementById("exportPanel");
-      const output = document.getElementById("exportOutput");
-      output.value = buildMarkdownExport();
-      panel.classList.add("open");
-      panel.scrollIntoView({ behavior: "smooth", block: "start" });
-      output.focus();
-      output.select();
-    }
-
-    function downloadMarkdown() {
-      const text = document.getElementById("exportOutput").value || buildMarkdownExport();
-      const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "cube-campaign-learning-log.md";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    checkboxes.forEach(cb => cb.addEventListener("change", saveState));
-
-    document.getElementById("checkAllBtn").addEventListener("click", () => {
-      checkboxes.forEach(cb => cb.checked = true);
-      saveState();
+        md += NL;
+      }
     });
 
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      if (!confirm("チェック状態をすべてリセットしますか？
-学習メモは残ります。")) return;
-      checkboxes.forEach(cb => cb.checked = false);
-      saveState();
-    });
+    return md.trim() + NL;
+  }
 
-    setupItemNotes();
-    loadState();
-  </script>
+  function openExportPanel() {
+    const panel = document.getElementById("exportPanel");
+    const output = document.getElementById("exportOutput");
+    output.value = buildMarkdownExport();
+    panel.classList.add("open");
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    output.focus();
+    output.select();
+  }
+
+  async function copyExportMarkdown() {
+    const output = document.getElementById("exportOutput");
+    if (!output.value) output.value = buildMarkdownExport();
+    output.select();
+
+    try {
+      await navigator.clipboard.writeText(output.value);
+      alert("Markdownをコピーしました。VS Codeに貼り付けて保存できます。");
+    } catch (e) {
+      document.execCommand("copy");
+      alert("Markdownをコピーしました。");
+    }
+  }
+
+  function downloadMarkdown() {
+    const output = document.getElementById("exportOutput");
+    const text = output.value || buildMarkdownExport();
+    const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "cube-campaign-learning-log.md";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  checkboxes.forEach(cb => cb.addEventListener("change", saveState));
+
+  document.getElementById("checkAllBtn").addEventListener("click", () => {
+    checkboxes.forEach(cb => cb.checked = true);
+    saveState();
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", openExportPanel);
+  document.getElementById("copyExportBtn").addEventListener("click", copyExportMarkdown);
+  document.getElementById("downloadExportBtn").addEventListener("click", downloadMarkdown);
+  document.getElementById("closeExportBtn").addEventListener("click", () => {
+    document.getElementById("exportPanel").classList.remove("open");
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    if (!confirm("チェック状態をすべてリセットしますか？" + NL + "学習メモは残ります。")) return;
+    checkboxes.forEach(cb => cb.checked = false);
+    saveState();
+  });
+
+  setupItemNotes();
+  loadState();
+</script>
 </body>
 </html>
